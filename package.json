@@ -1,0 +1,9 @@
+{
+    "name": "zarel-payments",
+    "private": true,
+    "description": "The root of the zarel-payments repository: one npm workspace over packages/, so a package that depends on a sibling not yet on npm resolves it here.",
+    "license": "Apache-2.0",
+    "workspaces": [
+        "packages/*"
+    ]
+}

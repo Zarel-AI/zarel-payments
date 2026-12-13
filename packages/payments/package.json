@@ -1,0 +1,93 @@
+{
+    "name": "@zarel-ai/payments",
+    "version": "0.1.0",
+    "description": "Zarel's first-party payment-provider adapters, and INSTALLED_PAYMENT_PROVIDERS, the set of real providers a production composition installs, on the light `@zarel-ai/payments/installed-providers` subpath.",
+    "license": "Apache-2.0",
+    "author": {
+        "name": "Nicolas Moreno",
+        "url": "https://zarel.ai"
+    },
+    "homepage": "https://zarel.ai",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Zarel-AI/zarel-payments.git",
+        "directory": "packages/payments"
+    },
+    "keywords": [
+        "payments",
+        "adapter",
+        "provider",
+        "zarel"
+    ],
+    "main": "./dist/index.js",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.mts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            }
+        },
+        "./installed-providers": {
+            "import": {
+                "types": "./dist/installed-providers.d.mts",
+                "default": "./dist/installed-providers.mjs"
+            },
+            "require": {
+                "types": "./dist/installed-providers.d.ts",
+                "default": "./dist/installed-providers.js"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
+    "engines": {
+        "node": ">=22.12.0"
+    },
+    "sideEffects": false,
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "prepack": "npm run build",
+        "build": "tsc --noEmit && tsup",
+        "typecheck": "tsc --noEmit",
+        "pretest": "node ../../scripts/ensure-built.mjs",
+        "test": "jest"
+    },
+    "tsup": {
+        "entry": [
+            "src/index.ts",
+            "src/installed-providers.ts"
+        ],
+        "format": [
+            "cjs",
+            "esm"
+        ],
+        "dts": true,
+        "sourcemap": true,
+        "clean": true,
+        "treeshake": true
+    },
+    "dependencies": {
+        "@zarel-ai/payment-port": "^0.1.0"
+    },
+    "devDependencies": {
+        "@types/jest": "^30.0.0",
+        "@types/node": "^24.19.4",
+        "@zarel-ai/payment-fake": "^0.1.0",
+        "jest": "^30.2.0",
+        "ts-jest": "^29.4.9",
+        "tsup": "9.0.0",
+        "typescript": "^6.0.3"
+    }
+}
