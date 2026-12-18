@@ -6,7 +6,7 @@
  * A composition declares the set of providers it installs and is handed that set; there is no
  * per-tenant registry, and the runtime never names a provider. A contract's `payments.services`
  * names a provider by its `provider` id, and the publish refuses an id the composition did not
- * install, or a mode, a currency or a change its descriptor does not declare.
+ * install, or a mode, a currency, a checkout life or a change its descriptor does not declare.
  *
  * `vendor` names the company that operates the provider. It is what the runtime may never spell,
  * and the gate that holds that reads it from here: an id alone is too short a word to search source
@@ -65,6 +65,21 @@ export const ProviderCurrencySchema = z
     .strict();
 export type ProviderCurrency = z.infer<typeof ProviderCurrencySchema>;
 
+/**
+ * The checkout life a provider accepts, in whole minutes, both ends included: the span between the checkout's creation and its
+ * `expires_at`. A provider measures from the moment IT creates the page, which is after the runtime stamped the deadline, so a
+ * bound the provider documents to the second is declared with the margin the request's trip needs. A publish refuses a service whose
+ * `checkout_lifetime_minutes` falls outside it; no deadline is ever shortened or lengthened to fit.
+ */
+export const CheckoutLifetimeSchema = z
+    .object({
+        min: z.number().int().positive(),
+        max: z.number().int().positive(),
+    })
+    .strict()
+    .refine((l) => l.min <= l.max, { message: 'a checkout life\'s minimum is not past its maximum' });
+export type CheckoutLifetime = z.infer<typeof CheckoutLifetimeSchema>;
+
 const unique = <T>(values: readonly T[]): boolean => new Set(values).size === values.length;
 
 export const PaymentProviderDescriptorSchema = z
@@ -73,6 +88,8 @@ export const PaymentProviderDescriptorSchema = z
         vendor: PaymentVendorSchema.optional(),
         modes: z.array(PaymentModeSchema).min(1).readonly(),
         currencies: z.array(ProviderCurrencySchema).min(1).readonly(),
+        /** The checkout life it accepts, in minutes (see `CheckoutLifetimeSchema`). */
+        checkout_lifetime_minutes: CheckoutLifetimeSchema,
         /** It accepts a checkout itemised in lines, not only a total. */
         line_items: z.boolean(),
         /** It computes the taxes of a checkout itself. */

@@ -16,6 +16,9 @@ import type { DirectiveCallContext } from './directive-call.js';
 import type { CustodyClient } from './custody-client.js';
 import type { ResolveDirectiveCall } from './directive-executor.js';
 
+/** The transport an adapter's calls go through: chosen per adapter by the composition, never one for the whole edge. */
+export type ProviderHttpOf = (adapter: PaymentAdapter) => ProviderHttp;
+
 /** The tenant and the credential a directive is worked for: what custody is asked in. */
 export interface DirectiveScope {
     readonly tenant: string;
@@ -27,7 +30,8 @@ export interface DirectiveResolverOptions {
     readonly custody: Pick<CustodyClient, 'directiveKey'>;
     /** The adapters this edge installs, by the provider id a descriptor states. */
     readonly adapters: ReadonlyMap<string, PaymentAdapter>;
-    readonly http: ProviderHttp;
+    /** The transport this adapter's calls go through (`ProviderHttpOf`). */
+    readonly httpOf: ProviderHttpOf;
     /** The scope of a claim's service; absent means this edge works nothing for it. */
     readonly scopeOf: (claim: PaymentDirectiveClaim) => DirectiveScope | undefined;
 }
@@ -42,6 +46,6 @@ export function directiveResolver(options: DirectiveResolverOptions): ResolveDir
         const adapter = options.adapters.get(key.provider);
         if (adapter === undefined) throw new Error('this edge installs no adapter of the provider the service declares');
         // The payer types their email on the provider's page: the runtime keeps none and the descriptor asks for none.
-        return { adapter, session: { http: options.http, api_key: key.api_key }, payer: {} };
+        return { adapter, session: { http: options.httpOf(adapter), api_key: key.api_key }, payer: {} };
     };
 }

@@ -45,7 +45,7 @@ async function rig(options: { apply?: (event: NormalizedPaymentEvent) => Promise
     const server = webhookServer({
         custody: { webhookSecrets: async () => { state.custodyAsked += 1; return { service: 'cobros', provider: 'fake', api_key: API_KEY, webhook_signing_secret: SECRET }; } },
         adapters: new Map([['fake', adapter]]),
-        http: provider,
+        httpOf: () => provider,
         scopeOf: (host, service) => (host === HOST && service === 'cobros' ? { tenant: 'acme', service, credential: 'a.b.c' } : undefined),
         apply: async (_scope, event): Promise<void> => { await (options.apply ?? ((e): Promise<unknown> => { applied.push(e); return Promise.resolve(); }))(event); },
         now: () => options.now ?? NOW,

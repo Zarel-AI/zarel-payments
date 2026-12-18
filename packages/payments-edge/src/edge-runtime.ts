@@ -10,7 +10,7 @@
  */
 
 import type { Server } from 'node:http';
-import type { NormalizedPaymentEvent, PaymentAdapter, ProviderHttp } from '@zarel-ai/payment-port';
+import type { NormalizedPaymentEvent, PaymentAdapter } from '@zarel-ai/payment-port';
 import type { PaymentDirectivesResource, PaymentEventsResource } from '@zarel-ai/sdk';
 import { CredentialHolder, DirectiveDiscovery, PairSupervisor, tenantOfHost, type RunningPair } from '@zarel-ai/edge-kit';
 import type { EdgeCredential } from '@zarel-ai/edge-kit';
@@ -19,7 +19,7 @@ import type { EdgeConfig } from './edge-config.js';
 import { causeOf, type EdgeLog } from './edge-log.js';
 import { directiveExecutor } from './directive-executor.js';
 import { directiveReconciler, executorByKind } from './directive-reconciler.js';
-import { directiveResolver, type DirectiveScope } from './directive-resolver.js';
+import { directiveResolver, type DirectiveScope, type ProviderHttpOf } from './directive-resolver.js';
 import type { WebhookScope } from './webhook-handler.js';
 import { DirectiveWorker } from './directive-worker.js';
 import { webhookServer } from './webhook-server.js';
@@ -34,7 +34,7 @@ export interface EdgeRuntimeOptions {
     readonly config: EdgeConfig;
     readonly custody: Pick<CustodyClient, 'scopes' | 'edgeCredential' | 'directiveKey' | 'webhookSecrets'>;
     readonly adapters: ReadonlyMap<string, PaymentAdapter>;
-    readonly http: ProviderHttp;
+    readonly httpOf: ProviderHttpOf;
     /** The SDK client of `tenant`, asking `token()` for the credential before each request. */
     readonly clientFor: (tenant: string, token: () => Promise<string>) => PairClient;
     readonly now: () => Date;
@@ -84,7 +84,7 @@ export function composeEdge(options: EdgeRuntimeOptions): EdgeRuntime {
             const credential = holder.current();
             return credential === undefined ? undefined : { tenant: pair.tenant, credential };
         };
-        const resolve = directiveResolver({ custody, adapters: options.adapters, http: options.http, scopeOf });
+        const resolve = directiveResolver({ custody, adapters: options.adapters, httpOf: options.httpOf, scopeOf });
         const execute = executorByKind(
             directiveExecutor({ resolve, onResolveFault: (directive, error): void => log('resolve_fault', { directive, service: pair.service, cause: causeOf(error) }) }),
             directiveReconciler({
@@ -129,7 +129,7 @@ export function composeEdge(options: EdgeRuntimeOptions): EdgeRuntime {
     const server = webhookServer({
         custody,
         adapters: options.adapters,
-        http: options.http,
+        httpOf: options.httpOf,
         scopeOf: (host, service): WebhookScope | undefined => webhookScopeOf(byHostAndService(host, service)),
         apply: async (scope: WebhookScope, event: NormalizedPaymentEvent) => {
             // A pair stopped between `scopeOf` and here is a refusal the provider retries, not a guess.

@@ -25,6 +25,8 @@ export const FAKE_PAYMENT_PROVIDER = definePaymentProvider({
         { code: 'MXN', exponent: 2 },
         { code: 'USD', exponent: 2 },
     ],
+    // The contract's own span (`PAYMENT_CHECKOUT_LIFETIME_MINUTES`): the fake imposes none.
+    checkout_lifetime_minutes: { min: 30, max: 1440 },
     line_items: true,
     computes_taxes: false,
     idempotent_create: true,
