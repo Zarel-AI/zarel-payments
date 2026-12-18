@@ -10,9 +10,9 @@
  */
 
 import type { PaymentAdapter } from '@zarel-ai/payment-port';
-import { createMercadoPagoAdapter } from '@zarel-ai/payments';
+import { createMercadoPagoAdapter, createStripeAdapter } from '@zarel-ai/payments';
 
-export const INSTALLED_PAYMENT_ADAPTERS: readonly PaymentAdapter[] = Object.freeze([createMercadoPagoAdapter()]);
+export const INSTALLED_PAYMENT_ADAPTERS: readonly PaymentAdapter[] = Object.freeze([createMercadoPagoAdapter(), createStripeAdapter()]);
 
 /** An edge's adapters by provider id. Two adapters under one id are a broken declaration, refused here. */
 export function adaptersByProvider(adapters: readonly PaymentAdapter[]): ReadonlyMap<string, PaymentAdapter> {

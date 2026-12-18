@@ -18,11 +18,13 @@ export {
     PaymentProviderDescriptorSchema,
     PaymentProviderIdSchema,
     PaymentVendorSchema,
+    CheckoutLifetimeSchema,
     SubscriptionChangeSupportSchema,
     WebhookSignatureSchema,
     definePaymentProvider,
 } from './descriptor.js';
 export type {
+    CheckoutLifetime,
     PaymentMode,
     PaymentProviderDescriptor,
     PaymentProviderId,

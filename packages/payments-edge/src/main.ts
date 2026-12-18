@@ -21,16 +21,20 @@ import { stdoutLog } from './edge-log.js';
 export async function main(
     installed: readonly PaymentAdapter[],
     env: Readonly<Record<string, string | undefined>> = process.env,
-    /** The provider transport. Production hands none and the edge builds the egress proxy's; the dev composition hands the fake's (payments §2). */
-    providerHttp?: ProviderHttp,
+    /**
+     * The transport of each adapter, given the egress proxy's. Production hands none, so every adapter goes through the egress
+     * proxy; the dev composition hands the fake provider to the fake adapter alone and the egress to every other (payments §2).
+     */
+    httpFor: (adapter: PaymentAdapter, egress: ProviderHttp) => ProviderHttp = (_adapter, egress) => egress,
 ): Promise<void> {
     const config = loadEdgeConfig(env);
     const adapters = adaptersByProvider(installed);
+    const egress = egressHttp({ proxyUrl: config.proxyUrl, timeoutMs: config.providerTimeoutMs, maxBodyBytes: config.providerMaxBodyBytes });
     const edge = composeEdge({
         config,
         custody: new CustodyClient({ baseUrl: config.custodyUrl, secret: config.custodySecret, timeoutMs: config.custodyTimeoutMs }),
         adapters,
-        http: providerHttp ?? egressHttp({ proxyUrl: config.proxyUrl, timeoutMs: config.providerTimeoutMs, maxBodyBytes: config.providerMaxBodyBytes }),
+        httpOf: (adapter) => httpFor(adapter, egress),
         clientFor: (tenant, token) => new Zarel({ runtimeBaseUrl: config.runtimeOrigin, runtimeToken: token, fetch: hostPinnedStreamingFetch(tenantHostBesidePlatform(`platform.${config.baseDomain}`, tenant) ?? '') }).runtime.payments,
         now: () => new Date(),
         log: stdoutLog,

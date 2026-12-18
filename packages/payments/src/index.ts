@@ -8,3 +8,4 @@
 export { INSTALLED_PAYMENT_PROVIDERS } from './installed-providers.js';
 export type { InstalledPaymentProviderId } from './installed-providers.js';
 export * from './mercadopago/index.js';
+export * from './stripe/index.js';

@@ -1,6 +1,6 @@
 {
     "name": "@zarel-ai/payments",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Zarel's first-party payment-provider adapters, and INSTALLED_PAYMENT_PROVIDERS, the set of real providers a production composition installs, on the light `@zarel-ai/payments/installed-providers` subpath.",
     "license": "Apache-2.0",
     "author": {
@@ -59,7 +59,7 @@
     },
     "scripts": {
         "prepack": "npm run build",
-        "build": "tsc --noEmit && tsup",
+        "build": "tsc --noEmit && tsup && dts-bundle-generator --config dts-bundle-generator.config.cjs",
         "typecheck": "tsc --noEmit",
         "pretest": "node ../../scripts/ensure-built.mjs",
         "test": "jest"
@@ -73,18 +73,18 @@
             "cjs",
             "esm"
         ],
-        "dts": true,
         "sourcemap": true,
         "clean": true,
         "treeshake": true
     },
     "dependencies": {
-        "@zarel-ai/payment-port": "^0.1.0"
+        "@zarel-ai/payment-port": "^0.1.1"
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",
         "@types/node": "^24.19.4",
-        "@zarel-ai/payment-fake": "^0.1.0",
+        "@zarel-ai/payment-fake": "^0.1.1",
+        "dts-bundle-generator": "9.5.1",
         "jest": "^30.2.0",
         "ts-jest": "^29.4.9",
         "tsup": "9.0.0",

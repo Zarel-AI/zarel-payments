@@ -37,7 +37,7 @@ function rig(): EdgeRig {
             webhookSecrets: async (input) => { asked.push(`${input.tenant}/${input.service}/${input.credential}`); return { service: input.service, provider: 'fake', api_key: 'sk', webhook_signing_secret: 'wh' }; },
         },
         adapters: new Map([['fake', createFakePaymentAdapter()]]),
-        http: provider,
+        httpOf: () => provider,
         clientFor: (tenant, token) => ({
             directives: {
                 list: async () => { await token(); listed.push(tenant); return { directives: [] }; },

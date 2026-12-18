@@ -13,7 +13,7 @@ export type { DirectiveExecutorOptions, ResolveDirectiveCall } from './directive
 export { CustodyClient, CustodyRefusedError } from './custody-client.js';
 export type { CustodyClientOptions, CustodyRefusal, DirectiveKey, EdgeScope, WebhookSecrets } from './custody-client.js';
 export { directiveResolver } from './directive-resolver.js';
-export type { DirectiveResolverOptions, DirectiveScope } from './directive-resolver.js';
+export type { DirectiveResolverOptions, DirectiveScope, ProviderHttpOf } from './directive-resolver.js';
 export { directiveReconciler, eventOf, executorByKind, queryOf, NOT_FOUND_CODE } from './directive-reconciler.js';
 export type { DirectiveReconcilerOptions, ReconcilePorts } from './directive-reconciler.js';
 export { EDGE_LOG_EVENTS, EDGE_LOG_FIELDS, causeOf, lineOf, stdoutLog } from './edge-log.js';

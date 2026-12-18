@@ -19,7 +19,7 @@
 import type { NormalizedPaymentEvent, PaymentAdapter, WebhookDelivery } from '@zarel-ai/payment-port';
 import type { CustodyClient } from './custody-client.js';
 import { CustodyRefusedError } from './custody-client.js';
-import type { DirectiveScope } from './directive-resolver.js';
+import type { DirectiveScope, ProviderHttpOf } from './directive-resolver.js';
 import { causeOf, type EdgeLog } from './edge-log.js';
 
 /** The tenant a request's Host names, and the credential the edge holds for the service: absent means "not ours". */
@@ -29,7 +29,7 @@ export type WebhookScopeOf = (host: string, service: string) => WebhookScope | u
 export interface WebhookHandlerOptions {
     readonly custody: Pick<CustodyClient, 'webhookSecrets'>;
     readonly adapters: ReadonlyMap<string, PaymentAdapter>;
-    readonly http: import('@zarel-ai/payment-port').ProviderHttp;
+    readonly httpOf: ProviderHttpOf;
     readonly scopeOf: WebhookScopeOf;
     /** `PaymentEventsResource.apply` for the scope's credential. */
     readonly apply: (scope: WebhookScope, event: NormalizedPaymentEvent) => Promise<unknown>;
@@ -77,7 +77,7 @@ export async function handleWebhook(options: WebhookHandlerOptions, request: Web
     }
 
     try {
-        const normalized = await adapter.normalizeWebhook({ http: options.http, api_key: secrets.api_key }, verdict);
+        const normalized = await adapter.normalizeWebhook({ http: options.httpOf(adapter), api_key: secrets.api_key }, verdict);
         if (normalized.status !== 'accepted') {
             // The provider's read of its own event was not an answer: refuse so it is delivered again.
             log('webhook_fault', { service: scope.service, at: 'normalize', status: normalized.status });

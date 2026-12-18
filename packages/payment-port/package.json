@@ -1,6 +1,6 @@
 {
     "name": "@zarel-ai/payment-port",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "The payment-provider port for Zarel: the provider descriptor, the adapter interface a provider implements, the normalized events it reports, and the conformance suite every adapter passes.",
     "license": "Apache-2.0",
     "author": {
@@ -51,7 +51,7 @@
     },
     "scripts": {
         "prepack": "npm run build",
-        "build": "tsc --noEmit && tsup",
+        "build": "tsc --noEmit && tsup && dts-bundle-generator --config dts-bundle-generator.config.cjs",
         "typecheck": "tsc --noEmit",
         "test": "jest"
     },
@@ -63,7 +63,6 @@
             "cjs",
             "esm"
         ],
-        "dts": true,
         "sourcemap": true,
         "clean": true,
         "treeshake": true
@@ -74,6 +73,7 @@
     "devDependencies": {
         "@types/jest": "^30.0.0",
         "@types/node": "^24.19.4",
+        "dts-bundle-generator": "9.5.1",
         "jest": "^30.2.0",
         "ts-jest": "^29.4.9",
         "tsup": "9.0.0",

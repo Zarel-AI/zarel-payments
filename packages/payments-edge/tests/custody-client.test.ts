@@ -63,7 +63,7 @@ describe('the resolver builds a call from the key custody hands over', () => {
     const adapter = { descriptor: { provider: 'fake' } } as unknown as PaymentAdapter;
     const http = { send: async (): Promise<never> => { throw new Error('unused'); } };
     const make = (key: Promise<{ service: string; provider: string; api_key: string }>, scope = true): ReturnType<typeof directiveResolver> => directiveResolver({
-        custody: { directiveKey: async () => await key }, adapters: new Map([['fake', adapter]]), http,
+        custody: { directiveKey: async () => await key }, adapters: new Map([['fake', adapter]]), httpOf: () => http,
         scopeOf: () => (scope ? { tenant: 'acme', credential: 'a.b.c' } : undefined),
     });
 

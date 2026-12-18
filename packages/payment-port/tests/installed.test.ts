@@ -6,6 +6,7 @@ const descriptor = <const Id extends string>(provider: Id): PaymentProviderDescr
     provider,
     modes: ['one_time'],
     currencies: [{ code: 'USD', exponent: 2 }],
+    checkout_lifetime_minutes: { min: 30, max: 1440 },
     line_items: true,
     computes_taxes: false,
     idempotent_create: true,

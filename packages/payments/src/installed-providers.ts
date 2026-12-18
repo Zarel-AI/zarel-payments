@@ -17,12 +17,14 @@
  *
  * It lives on the light `@zarel-ai/payments/installed-providers` subpath, which imports only
  * `@zarel-ai/payment-port`, and it is the one module of this package a runtime source may import.
- * MercadoPago is the first: the trial's checkout. Its descriptor is the light half of `./mercadopago`; its adapter is
- * `createMercadoPagoAdapter`, which only the payments edge installs.
+ * MercadoPago is the first: the trial's checkout. Stripe is the second: the delivery solution's checkout, in US dollars. Each
+ * descriptor is the light half of its directory (`./mercadopago`, `./stripe`); its adapter is `createMercadoPagoAdapter` or
+ * `createStripeAdapter`, which only the payments edge installs.
  */
 import type { PaymentProviderDescriptor } from '@zarel-ai/payment-port';
 import { MERCADOPAGO_PAYMENT_PROVIDER } from './mercadopago/descriptor.js';
+import { STRIPE_PAYMENT_PROVIDER } from './stripe/descriptor.js';
 
-export const INSTALLED_PAYMENT_PROVIDERS = Object.freeze([MERCADOPAGO_PAYMENT_PROVIDER] as const) satisfies readonly PaymentProviderDescriptor[];
+export const INSTALLED_PAYMENT_PROVIDERS = Object.freeze([MERCADOPAGO_PAYMENT_PROVIDER, STRIPE_PAYMENT_PROVIDER] as const) satisfies readonly PaymentProviderDescriptor[];
 
 export type InstalledPaymentProviderId = (typeof INSTALLED_PAYMENT_PROVIDERS)[number]['provider'];
