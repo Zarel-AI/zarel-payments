@@ -1,6 +1,6 @@
 {
     "name": "@zarel-ai/payment-port",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "The payment-provider port for Zarel: the provider descriptor, the adapter interface a provider implements, the normalized events it reports, and the conformance suite every adapter passes.",
     "license": "Apache-2.0",
     "author": {

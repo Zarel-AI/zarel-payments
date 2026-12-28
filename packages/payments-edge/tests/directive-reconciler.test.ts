@@ -67,8 +67,8 @@ describe('a reconciliation asks the provider, and only a provider\'s answer sett
         expect(open.applied).toEqual([]);
     });
 
-    it('looks up by the provider\'s reference once it is known, a subscription for a recurring checkout and a replacement, and nothing for a refund, change or cancellation', async () => {
-        expect(queryOf(claim({ directive: STUCK, kind: 'checkout', provider_ref: 'sub_1' }, 9))).toEqual({ by: 'provider_ref', kind: 'subscription', provider_ref: 'sub_1' });
+    it('looks up by the provider\'s reference once it is known, a subscription for one a transition opened and for a replacement, and nothing for a refund, change or cancellation', async () => {
+        expect(queryOf(claim({ directive: STUCK, kind: 'subscribe', provider_ref: 'sub_1' }, 9))).toEqual({ by: 'provider_ref', kind: 'subscription', provider_ref: 'sub_1' });
         expect(queryOf(claim({ directive: STUCK, kind: 'replace' }, 9))).toEqual({ by: 'reference', kind: 'subscription', reference: STUCK });
         for (const kind of ['refund', 'change', 'cancel', 'cancel_replaced']) expect(queryOf(claim({ directive: STUCK, kind }, 9))).toBeUndefined();
         const h = harness({ status: 'refused', code: 'not_found' });

@@ -48,9 +48,8 @@ export const NOT_FOUND_CODE = 'not_found';
 export function queryOf(claim: PaymentDirectiveClaim): StateQuery | undefined {
     const { directive, kind, provider_ref: ref } = claim.request as { directive?: unknown; kind?: unknown; provider_ref?: unknown };
     if (typeof directive !== 'string' || typeof kind !== 'string') return undefined;
-    if (kind !== 'checkout' && kind !== 'replace') return undefined;
-    // A recurring checkout, and a replacement, create a subscription; a single checkout creates a payment.
-    const created = kind === 'replace' || claim.subscription_id !== null ? 'subscription' : 'payment';
+    if (kind !== 'checkout' && kind !== 'subscribe' && kind !== 'replace') return undefined;
+    const created = kind === 'checkout' ? 'payment' : 'subscription';
     return typeof ref === 'string' && ref !== ''
         ? { by: 'provider_ref', kind: created, provider_ref: ref }
         : { by: 'reference', kind: created, reference: directive };
