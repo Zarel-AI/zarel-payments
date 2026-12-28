@@ -47,7 +47,18 @@ describe('a directive is the call its kind names, under its own id', () => {
         expect(report).toEqual({ status: 'accepted', provider_ref: 'pay_1', checkout_url: 'https://pay.example/1', expires_at: PAGE.expires_at });
     });
 
-    it('opens a subscription for a request naming an interval, charging its item line, and carries the replacement\'s start', async () => {
+    it('opens a subscription, charging its item line each interval, and starts it now', async () => {
+        const { adapter, calls } = adapterOf();
+        const report = await callProvider(claim('subscribe', {
+            currency_code: 'USD', lines: [{ source: 'item', quantity: 1, unit_amount: '24.95' }], total: '24.95', payer: 'owner', interval: 'P1M', item: 'plans:4', ...PAGE,
+        }), { adapter, session: SESSION, payer: {} });
+        expect(calls).toEqual([['createSubscription', {
+            idempotency_key: ID, currency_code: 'USD', item: { description: 'plans:4', quantity: 1, unit_amount: '24.95' }, interval: 'P1M', payer: {}, ...PAGE,
+        }]]);
+        expect(report).toMatchObject({ status: 'accepted', checkout_url: 'https://pay.example/1' });
+    });
+
+    it('opens the subscription that replaces another, carrying when it starts', async () => {
         const { adapter, calls } = adapterOf();
         await callProvider(claim('replace', {
             currency_code: 'USD', lines: [{ source: 'item', quantity: 2, unit_amount: '24.95' }], total: '49.9', payer: 'owner', interval: 'P1M', item: 'plans:4',
@@ -79,6 +90,7 @@ describe('a directive is the call its kind names, under its own id', () => {
         const ctx = { adapter, session: SESSION, payer: {} };
         for (const bad of [
             claim('checkout', { currency_code: 'USD', lines, total: '1', payer: 'owner' }), // no return_url, no expires_at
+            claim('subscribe', { currency_code: 'USD', lines: [{ source: 'item', quantity: 1, unit_amount: '1' }], total: '1', payer: 'owner', item: 'plans:4', ...PAGE }), // no interval
             claim('cancel_replaced', { effective: 'immediately' }), // the replaced subscription's reference is missing
             claim('change', { subscription: 'sub_1', effective: 'period_end', lines: [] }), // no item line
             claim('reconcile', {}),

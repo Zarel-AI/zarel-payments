@@ -75,9 +75,8 @@ export function reportOf(call: ProviderCall<{ readonly provider_ref: string; rea
 }
 
 /**
- * Make the call the directive's kind names, once. The kinds that open a page are `checkout` and `replace`, which
- * are a one-time checkout or a subscription by whether the request names an `interval`; `cancel` and `cancel_replaced`
- * are one call; `reconcile` asks the provider and is the reconciler's, never this.
+ * Make the call the directive's kind names, once. `subscribe` and `replace` are one call, a subscription's checkout, the
+ * second starting at a later date; so are `cancel` and `cancel_replaced`; `reconcile` asks the provider and is the reconciler's, never this.
  */
 export async function callProvider(claim: PaymentDirectiveClaim, context: DirectiveCallContext): Promise<PaymentDirectiveReport> {
     const { adapter, session, payer } = context;
@@ -86,24 +85,23 @@ export async function callProvider(claim: PaymentDirectiveClaim, context: Direct
     const refused = (): PaymentDirectiveReport => reportOf(REFUSED_INVALID);
 
     switch (claim.kind) {
-    case 'checkout':
+    case 'checkout': {
+        const parsed = CheckoutRequestSchema.safeParse({
+            idempotency_key: key,
+            currency_code: request.currency_code,
+            lines: (Array.isArray(request.lines) ? request.lines : []).map((l) => lineItemOf(asRow(l) ?? {}, request, claim.service)),
+            payer,
+            return_url: request.return_url,
+            expires_at: request.expires_at,
+        });
+        return parsed.success ? reportOf(await adapter.createCheckout(session, parsed.data)) : refused();
+    }
+    case 'subscribe':
     case 'replace': {
-        if (request.interval === undefined) {
-            const parsed = CheckoutRequestSchema.safeParse({
-                idempotency_key: key,
-                currency_code: request.currency_code,
-                lines: (Array.isArray(request.lines) ? request.lines : []).map((l) => lineItemOf(asRow(l) ?? {}, request, claim.service)),
-                payer,
-                return_url: request.return_url,
-                expires_at: request.expires_at,
-            });
-            return parsed.success ? reportOf(await adapter.createCheckout(session, parsed.data)) : refused();
-        }
-        const item = subscriptionItemOf(request, claim.service);
         const parsed = SubscriptionRequestSchema.safeParse({
             idempotency_key: key,
             currency_code: request.currency_code,
-            item,
+            item: subscriptionItemOf(request, claim.service),
             interval: request.interval,
             ...(request.starts_at === undefined ? {} : { starts_at: request.starts_at }),
             payer,

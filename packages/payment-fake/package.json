@@ -1,6 +1,6 @@
 {
     "name": "@zarel-ai/payment-fake",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "The fake payment provider for Zarel dev and test compositions: an in-memory provider with idempotent creates and HMAC-signed webhooks, and the adapter that talks to it. It moves no money, and no production composition installs it.",
     "license": "Apache-2.0",
     "author": {
@@ -67,7 +67,7 @@
         "treeshake": true
     },
     "dependencies": {
-        "@zarel-ai/payment-port": "^0.1.1"
+        "@zarel-ai/payment-port": "^0.1.2"
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",

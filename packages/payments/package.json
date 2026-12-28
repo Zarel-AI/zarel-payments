@@ -1,6 +1,6 @@
 {
     "name": "@zarel-ai/payments",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Zarel's first-party payment-provider adapters, and INSTALLED_PAYMENT_PROVIDERS, the set of real providers a production composition installs, on the light `@zarel-ai/payments/installed-providers` subpath.",
     "license": "Apache-2.0",
     "author": {
@@ -78,12 +78,12 @@
         "treeshake": true
     },
     "dependencies": {
-        "@zarel-ai/payment-port": "^0.1.1"
+        "@zarel-ai/payment-port": "^0.1.2"
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",
         "@types/node": "^24.19.4",
-        "@zarel-ai/payment-fake": "^0.1.1",
+        "@zarel-ai/payment-fake": "^0.1.2",
         "dts-bundle-generator": "9.5.1",
         "jest": "^30.2.0",
         "ts-jest": "^29.4.9",
